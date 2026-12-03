@@ -7810,21 +7810,24 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=dd8f2930">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=53ca9089">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Before-You-Start:-Key-Project-Hints">Before You Start: Key Project Hints<a class="anchor-link" href="#Before-You-Start:-Key-Project-Hints">¶</a></h2><p>This dataset mixes movie-level tables and rating-event-level data. The key skill is controlling granularity.</p>
-<ul>
-<li>A common final ABT is <strong>one row per movie</strong>.</li>
-<li>Do <strong>not</strong> directly merge raw <code>ratings</code> into <code>movies</code> and assume the result is still one row per movie.</li>
-<li>Aggregate ratings to <code>movieId</code> first, then merge the rating summary into the movie table.</li>
-<li>Use <code>movieId</code> for ratings and <code>tmdbId</code> for curated credits/keywords.</li>
-<li>Average rating is unstable for movies with very few ratings. Use a minimum rating-count threshold before modeling.</li>
-<li>Be careful about leakage: post-release fields such as revenue, popularity, vote count, or rating count may not be valid if your question is pre-release prediction.</li>
-</ul>
+<h2 id="2.-Business-Problem-and-Analytical-Question">2. Business Problem and Analytical Question<a class="anchor-link" href="#2.-Business-Problem-and-Analytical-Question">¶</a></h2><p>Marketing teams must determine which movie genres
+to prioritize when allocating marketing resources.
+Understanding audience ratings and popularity can
+help identify genres that may offer promising
+marketing opportunities.</p>
+<p><strong>Business Question:</strong> Which movie genres should
+be prioritized for marketing investment based on
+audience ratings and popularity?</p>
+<p><strong>Unit of Analysis:</strong> One movie per row.</p>
+<p><strong>Business Objective:</strong> Identify promising genres
+for marketing investment while considering audience
+preferences, data limitations, and model performance.</p>
 </div>
 </div>
 </div>
@@ -7874,7 +7877,15 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Load-Data">Load Data<a class="anchor-link" href="#Load-Data">¶</a></h2><p>Read each provided table. Keep the original row meaning in mind before joining tables.</p>
+<h2 id="3.-Data-Sources-and-Raw-Data-Description">3. Data Sources and Raw Data Description<a class="anchor-link" href="#3.-Data-Sources-and-Raw-Data-Description">¶</a></h2><p>This project uses five CSV files from the provided Movies Dataset:</p>
+<ul>
+<li><strong>movies_metadata.csv:</strong> Contains movie characteristics such as genre, release date, runtime, and popularity.</li>
+<li><strong>ratings.csv:</strong> Contains individual audience ratings for movies.</li>
+<li><strong>links.csv:</strong> Connects MovieLens movie IDs to TMDB IDs.</li>
+<li><strong>credits_curated.csv:</strong> Contains information about movie cast and crew.</li>
+<li><strong>keywords_curated.csv:</strong> Contains keywords associated with movies.</li>
+</ul>
+<p>The datasets have different levels of granularity. Audience ratings were aggregated at the movie level before joining the datasets to create an analytical base table with one row per movie.</p>
 </div>
 </div>
 </div>
@@ -7911,7 +7922,9 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Basic-Data-Profile">Basic Data Profile<a class="anchor-link" href="#Basic-Data-Profile">¶</a></h2><p>Use this section for your first pass through row counts, columns, data types, missingness, duplicates, and suspicious values.</p>
+<h2 id="4.-Initial-Data-Profiling-and-Quality-Assessment">4. Initial Data Profiling and Quality Assessment<a class="anchor-link" href="#4.-Initial-Data-Profiling-and-Quality-Assessment">¶</a></h2><p>The initial data profiling process examined row counts, column counts, data types, missing values, and duplicate records across the source datasets.</p>
+<p>The movie metadata dataset contains 9,082 rows and 21 columns, while the audience ratings dataset contains 99,810 rows and 5 columns. The differences in granularity highlight the importance of aggregating audience ratings before integrating the datasets.</p>
+<p>These initial checks help identify potential data quality issues and guide the cleaning and integration process.</p>
 </div>
 </div>
 </div>
@@ -8413,7 +8426,8 @@ keywords: 9,082 rows x 2 columns
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Key-and-Granularity-Audit">Key and Granularity Audit<a class="anchor-link" href="#Key-and-Granularity-Audit">¶</a></h3><p>Use the expected key for each table before planning joins. <code>ratings</code> is the exception: its row meaning is a user-movie rating event, so check the combined <code>userId</code>-<code>movieId</code> key rather than expecting <code>movieId</code> alone to be unique. <code>links</code> is a crosswalk; because <code>movies</code> already contains both IDs, use it for validation unless your analysis needs one of its fields.</p>
+<h3 id="Key-and-Granularity-Audit">Key and Granularity Audit<a class="anchor-link" href="#Key-and-Granularity-Audit">¶</a></h3><p>A key audit was performed to verify the uniqueness and completeness of the expected identifiers in each dataset. The ratings dataset was evaluated using the combined userId and movieId key because each row represents an individual user-movie rating.</p>
+<p>The results show zero duplicate keys and zero missing key values across all six key checks. These results support the planned integration of the datasets while maintaining one row per movie in the final analytical base table.</p>
 </div>
 </div>
 </div>
@@ -8528,87 +8542,8 @@ keywords: 9,082 rows x 2 columns
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Milestone-1-Starter:-Initial-Profile-and-Cleaning-Plan">Milestone 1 Starter: Initial Profile and Cleaning Plan<a class="anchor-link" href="#Milestone-1-Starter:-Initial-Profile-and-Cleaning-Plan">¶</a></h2><p>Complete this by the first project milestone.</p>
-<p>Write notes on:</p>
-<ul>
-<li>Business problem and decision context</li>
-<li>Raw tables and row meaning</li>
-<li>Initial row and column counts</li>
-<li>Data type issues</li>
-<li>Missing values and duplicates</li>
-<li>Suspicious values</li>
-<li>Proposed target/outcome</li>
-<li>Early ethics or governance concerns</li>
-</ul>
-<p>Important Movies notes:</p>
-<ul>
-<li><code>movies</code> is movie-level, while <code>ratings</code> is user-movie rating-event-level.</li>
-<li><code>credits</code> and <code>keywords</code> are curated movie-level tables connected by <code>tmdbId</code>.</li>
-<li>Budget and revenue may contain zero or missing-like values; describe this before using them.</li>
-<li>Decide whether your project is about audience ratings, catalog strategy, revenue, popularity, or genre/content patterns.</li>
-</ul>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=movies-cell-10">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Read-the-Canvas-milestone-page-first">Read the Canvas milestone page first<a class="anchor-link" href="#Read-the-Canvas-milestone-page-first">¶</a></h3><p>Before you start this section, read the matching Canvas milestone assignment page. The Canvas page is the authoritative checklist for what you need to submit, how the milestone is graded, and what evidence should appear in your notebook/report. Use this starter section as a workspace, not as a replacement for the Canvas instructions.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=movies-cell-11">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Milestone-1-written-workspace">Milestone 1 written workspace<a class="anchor-link" href="#Milestone-1-written-workspace">¶</a></h3><p>Use this cell to draft the narrative required by the Canvas Milestone 1 page.</p>
-<ul>
-<li>Business or research question:</li>
-<li>Why this question matters:</li>
-<li>Tables/files used:</li>
-<li>Row meaning of each important table:</li>
-<li>Early data quality issues:</li>
-<li>Initial cleaning plan:</li>
-<li>Possible target/outcome:</li>
-<li>Ethics, privacy, or governance concerns:</li>
-</ul>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=movies-cell-12">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Milestone 1 code workspace</span>
-<span class="c1"># Add your additional profiling checks here.</span>
-<span class="c1"># Examples: missingness by important columns, duplicate key checks, suspicious value checks.</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=movies-cell-13">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span> 
-</pre></div>
-</div>
+<h2 id="5.-Data-Cleaning-and-Preparation">5. Data Cleaning and Preparation<a class="anchor-link" href="#5.-Data-Cleaning-and-Preparation">¶</a></h2><p>The data cleaning and preparation process focused on identifying missing values, checking for duplicate records, validating key identifiers, and addressing differences in granularity across the source datasets.</p>
+<p>These steps helped prepare the datasets for integration into a consistent movie-level analytical base table.</p>
 </div>
 </div>
 </div>
@@ -8628,7 +8563,7 @@ keywords: 9,082 rows x 2 columns
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Milestone 1 starter checks</span>
@@ -9218,28 +9153,8 @@ keywords
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Milestone-2-Starter:-Integration,-Transformation,-and-Preliminary-ABT">Milestone 2 Starter: Integration, Transformation, and Preliminary ABT<a class="anchor-link" href="#Milestone-2-Starter:-Integration,-Transformation,-and-Preliminary-ABT">¶</a></h2><p>Build a preliminary ABT. State exactly what one row means, what keys define one row, and what tables were joined or aggregated.</p>
-<p>Critical integration reminder:</p>
-<p>Before creating a movie-level ABT, aggregate ratings. Examples include:</p>
-<ul>
-<li>average rating by <code>movieId</code></li>
-<li>rating count by <code>movieId</code></li>
-<li>rating standard deviation by <code>movieId</code></li>
-<li>first and last rating date by <code>movieId</code></li>
-<li>distinct user count by <code>movieId</code></li>
-</ul>
-<p>After merging, validate that <code>movieId</code> is not duplicated in the ABT.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=movies-cell-16">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Read-the-Canvas-milestone-page-first">Read the Canvas milestone page first<a class="anchor-link" href="#Read-the-Canvas-milestone-page-first">¶</a></h3><p>Before you start this section, read the matching Canvas milestone assignment page. The Canvas page is the authoritative checklist for what you need to submit, how the milestone is graded, and what evidence should appear in your notebook/report. Use this starter section as a workspace, not as a replacement for the Canvas instructions.</p>
+<h2 id="6.-Data-Integration,-Transformation,-and-Analytical-Base-Table">6. Data Integration, Transformation, and Analytical Base Table<a class="anchor-link" href="#6.-Data-Integration,-Transformation,-and-Analytical-Base-Table">¶</a></h2><p>Audience ratings were aggregated at the movie level before integrating the datasets using movieId and tmdbId. The resulting analytical base table (ABT) contains 9,082 movies, with one row per movie.</p>
+<p>Validation checks were performed to confirm key uniqueness and maintain the intended movie-level granularity.</p>
 </div>
 </div>
 </div>
@@ -9250,16 +9165,6 @@ keywords
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Milestone-2-written-workspace">Milestone 2 written workspace<a class="anchor-link" href="#Milestone-2-written-workspace">¶</a></h3><p>Use this cell to document the ABT design required by the Canvas Milestone 2 page.</p>
-<ul>
-<li>Final or preliminary unit of analysis:</li>
-<li>Primary key for one row:</li>
-<li>Tables aggregated before joining:</li>
-<li>Tables joined directly:</li>
-<li>Row-count validation after each major merge:</li>
-<li>New variables created:</li>
-<li>Remaining data quality concerns:</li>
-</ul>
 <h3 id="Milestone-2:-Integration,-Transformation,-and-Preliminary-ABT">Milestone 2: Integration, Transformation, and Preliminary ABT<a class="anchor-link" href="#Milestone-2:-Integration,-Transformation,-and-Preliminary-ABT">¶</a></h3><p>Business Question: Which movie genres should be prioritized for marketing investment based on audience ratings and popularity?
 Connection to Milestone 1: The initial data profiling identified audience ratings, popularity, and genre as relevant variables for evaluating which movie genres should receive more marketing attention.</p>
 <ol>
@@ -9293,42 +9198,12 @@ Connection to Milestone 1: The initial data profiling identified audience rating
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=movies-cell-18">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Milestone 2 code workspace</span>
-<span class="c1"># Build or revise your ABT here.</span>
-<span class="c1"># Add row-count checks and duplicate-key checks after each major merge.</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=movies-cell-19">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span> 
-</pre></div>
-</div>
-</div>
-</div>
-</div>
 </div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=82eb3df8">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">rating_summary</span> <span class="o">=</span> <span class="p">(</span>
@@ -9367,7 +9242,7 @@ Connection to Milestone 1: The initial data profiling identified audience rating
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">abt_validation</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span>
@@ -9748,7 +9623,7 @@ dtype: int64</pre>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">duckdb</span>
@@ -9775,7 +9650,7 @@ dtype: int64</pre>
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[11]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[9]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -9825,34 +9700,6 @@ dtype: int64</pre>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=088e859d">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">duckdb</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">duckdb</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>2.0.0
-</pre>
-</div>
-</div>
-</div>
-</div>
 </div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=movies-dictionary-heading">
 <div class="jp-Cell-inputWrapper" tabindex="0">
@@ -9860,7 +9707,7 @@ dtype: int64</pre>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Data-Dictionary-Starter">Data Dictionary Starter<a class="anchor-link" href="#Data-Dictionary-Starter">¶</a></h3><p>Complete the text fields for every column you keep in the final ABT. Remove unused columns before finalizing the dictionary so the documentation and exported ABT stay aligned.</p>
+<h3 id="Data-Dictionary">Data Dictionary<a class="anchor-link" href="#Data-Dictionary">¶</a></h3><p>The data dictionary documents each column in the analytical base table, including its data type, description, source, transformation or derivation, and relevant data quality concerns.</p>
 </div>
 </div>
 </div>
@@ -9869,7 +9716,7 @@ dtype: int64</pre>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">data_dictionary</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
@@ -9893,7 +9740,7 @@ dtype: int64</pre>
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[13]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[10]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -9979,7 +9826,7 @@ dtype: int64</pre>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">column_info</span> <span class="o">=</span> <span class="p">{</span>
@@ -10368,44 +10215,7 @@ dtype: int64</pre>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Milestone-3-Starter:-Prepared-Dataset-and-Initial-Model-Application">Milestone 3 Starter: Prepared Dataset and Initial Model Application<a class="anchor-link" href="#Milestone-3-Starter:-Prepared-Dataset-and-Initial-Model-Application">¶</a></h2><p>Choose a target/outcome and features. Start simple. Your first model should be correct and interpretable before it becomes complex.</p>
-<p>Modeling reminder:</p>
-<ul>
-<li>If you model <code>high_user_rating</code>, use only rows where that nullable target is defined; these movies have at least 20 ratings.</li>
-<li>State when the prediction is meant to occur. For a pre-release question, exclude post-release fields such as revenue, popularity, vote count, rating summaries, and rating dates.</li>
-<li>Do not interpret a rating model as proving artistic quality or causal effects.</li>
-</ul>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=movies-cell-23">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Read-the-Canvas-milestone-page-first">Read the Canvas milestone page first<a class="anchor-link" href="#Read-the-Canvas-milestone-page-first">¶</a></h3><p>Before you start this section, read the matching Canvas milestone assignment page. The Canvas page is the authoritative checklist for what you need to submit, how the milestone is graded, and what evidence should appear in your notebook/report. Use this starter section as a workspace, not as a replacement for the Canvas instructions.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=movies-cell-24">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Milestone-3-written-workspace">Milestone 3 written workspace<a class="anchor-link" href="#Milestone-3-written-workspace">¶</a></h3><p>Use this cell to document the prepared dataset and initial model/analysis required by the Canvas Milestone 3 page.</p>
-<ul>
-<li>Target/outcome:</li>
-<li>Feature variables:</li>
-<li>Rows included/excluded and why:</li>
-<li>Train/test split or evaluation plan:</li>
-<li>Baseline model or analysis:</li>
-<li>Initial metrics/results:</li>
-<li>Interpretation limits:</li>
-</ul>
+<h2 id="7.-Analytical-Approach-and-Model-Development">7. Analytical Approach and Model Development<a class="anchor-link" href="#7.-Analytical-Approach-and-Model-Development">¶</a></h2><p>A logistic regression classification model was developed to predict whether a movie would receive a high audience rating. The analytical approach included target definition, feature selection, training and testing, baseline comparison, and model performance evaluation.</p>
 </div>
 </div>
 </div>
@@ -10414,19 +10224,10 @@ dtype: int64</pre>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Milestone 3 code workspace</span>
-<span class="c1"># Suggested sequence:</span>
-<span class="c1"># 1. State the prediction or analysis timing in markdown.</span>
-<span class="c1"># 2. Filter to rows where your target is defined.</span>
-<span class="c1"># 3. Select only features available at that time.</span>
-<span class="c1"># 4. Check class balance or the target distribution.</span>
-<span class="c1"># 5. Create a reproducible train/test split when modeling.</span>
-<span class="c1"># 6. Fit a simple baseline and evaluate it on test data.</span>
-
-<span class="c1"># Target/outcome:</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Target/outcome:</span>
 <span class="c1"># high_user_rating = 1 if a movie has an average user rating of at</span>
 <span class="c1"># least 3.75 and at least 20 ratings; otherwise 0 for eligible movies.</span>
 <span class="c1"># Movies with fewer than 20 ratings have an undefined target.</span>
@@ -10463,12 +10264,10 @@ dtype: int64</pre>
 <span class="c1"># Audience ratings may reflect selection bias.</span>
 <span class="c1"># These results show associations, not causation.</span>
 
-<span class="c1"># Next steps before final submission:</span>
-<span class="c1"># Improve the model by exploring additional relevant features</span>
-<span class="c1"># and evaluating performance beyond accuracy.</span>
-<span class="c1"># Review how movie genres relate to high user ratings to</span>
-<span class="c1"># better connect the findings to marketing decisions.</span>
-<span class="c1"># Complete the final interpretation and recommendations.</span>
+<span class="c1"># Future improvements:</span>
+<span class="c1"># Explore additional relevant features to improve model performance.</span>
+<span class="c1"># Evaluate model performance using additional classification metrics.</span>
+<span class="c1"># Validate genre recommendations using actual marketing campaign data.</span>
 </pre></div>
 </div>
 </div>
@@ -10490,7 +10289,7 @@ dtype: int64</pre>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">abt</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
@@ -10523,7 +10322,7 @@ Name: count, dtype: Int64
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">model_df</span> <span class="o">=</span> <span class="n">abt</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"high_user_rating"</span><span class="p">])</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
@@ -10557,7 +10356,7 @@ Name: count, dtype: Int64
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">features</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"primary_genre"</span><span class="p">,</span> <span class="s2">"release_year"</span><span class="p">,</span> <span class="s2">"runtime"</span><span class="p">]</span>
@@ -10596,7 +10395,7 @@ dtype: int64
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">model_df</span> <span class="o">=</span> <span class="n">model_df</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="n">features</span><span class="p">)</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
@@ -10639,7 +10438,7 @@ Name: count, dtype: Int64
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
@@ -10695,7 +10494,7 @@ Name: count, dtype: int64
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [21]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.compose</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColumnTransformer</span>
@@ -10763,7 +10562,7 @@ weighted avg       0.63      0.64      0.63       260
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [22]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.dummy</span><span class="w"> </span><span class="kn">import</span> <span class="n">DummyClassifier</span>
@@ -10800,15 +10599,10 @@ Logistic regression accuracy: 0.642
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [23]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Example placeholder. Replace with your chosen target and feature set.</span>
-<span class="c1"># target = 'your_target_column'</span>
-<span class="c1"># features = ['feature_1', 'feature_2']</span>
-<span class="c1"># model_df = abt[[target] + features].dropna()</span>
-
-<span class="n">abt</span><span class="o">.</span><span class="n">describe</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="s1">'all'</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">25</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">abt</span><span class="o">.</span><span class="n">describe</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="s1">'all'</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">25</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -10819,7 +10613,7 @@ Logistic regression accuracy: 0.642
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[23]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[20]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -11215,7 +11009,7 @@ Logistic regression accuracy: 0.642
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [24]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [21]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Compare audience ratings and popularity across primary genres</span>
@@ -11433,7 +11227,7 @@ Logistic regression accuracy: 0.642
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [25]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [22]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
@@ -11484,66 +11278,7 @@ Logistic regression accuracy: 0.642
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Final-Project-Starter:-Interpretation,-Ethics,-and-Recommendations">Final Project Starter: Interpretation, Ethics, and Recommendations<a class="anchor-link" href="#Final-Project-Starter:-Interpretation,-Ethics,-and-Recommendations">¶</a></h2><p>Use this section to connect your analysis back to a business or research decision.</p>
-<p>Address:</p>
-<ul>
-<li>Main finding</li>
-<li>What the model/analysis can and cannot support</li>
-<li>Limitations</li>
-<li>Ethics or responsible use concerns</li>
-<li>2-3 cautious recommendations</li>
-</ul>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=movies-cell-29">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Read-the-Canvas-final-submission-page-first">Read the Canvas final submission page first<a class="anchor-link" href="#Read-the-Canvas-final-submission-page-first">¶</a></h3><p>Before completing this section, read the Canvas final submission assignment page. The Canvas page is the authoritative checklist for the final notebook, HTML report, required files, and submission format. Use this section to organize your final evidence and interpretation.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=movies-cell-30">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Final-report-written-workspace">Final report written workspace<a class="anchor-link" href="#Final-report-written-workspace">¶</a></h3><p>Use this cell to draft the final interpretation required by the Canvas final submission page.</p>
-<ul>
-<li>Main finding:</li>
-<li>Evidence supporting the finding:</li>
-<li>Business or research implication:</li>
-<li>Limitations:</li>
-<li>Ethics/responsible use concerns:</li>
-<li>Recommendations:</li>
-<li>What you would improve with more time:</li>
-</ul>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=movies-cell-31">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [26]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Final project code workspace</span>
-<span class="c1"># Save final datasets, figures, or tables here when they are ready.</span>
-<span class="c1"># Recommended filenames:</span>
-<span class="c1"># final_abt_path = OUTPUT_DIR / "movies_final_abt.csv"</span>
-<span class="c1"># dictionary_path = OUTPUT_DIR / "movies_data_dictionary.csv"</span>
-<span class="c1"># metrics_path = OUTPUT_DIR / "movies_model_metrics.csv"</span>
-<span class="c1"># report_path = REPORTS_DIR / "movies_final_report.html"</span>
-</pre></div>
-</div>
+<h2 id="8.-Interpretation,-Ethics,-and-Recommendations">8. Interpretation, Ethics, and Recommendations<a class="anchor-link" href="#8.-Interpretation,-Ethics,-and-Recommendations">¶</a></h2><p>This section connects the analytical findings to marketing investment decisions while addressing model limitations, ethical considerations, and responsible recommendations.</p>
 </div>
 </div>
 </div>
@@ -11554,7 +11289,7 @@ Logistic regression accuracy: 0.642
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Final-Report-Written-Workspace">Final Report Written Workspace<a class="anchor-link" href="#Final-Report-Written-Workspace">¶</a></h3><p><strong>Main finding:</strong><br/>
+<h3 id="Key-Findings-and-Business-Recommendations">Key Findings and Business Recommendations<a class="anchor-link" href="#Key-Findings-and-Business-Recommendations">¶</a></h3><p><strong>Main finding:</strong><br/>
 The analysis suggests that Drama and Crime are promising genres to consider for marketing investment because of their relatively high audience ratings and larger sample sizes. Mystery also shows potential because of its combination of high audience ratings and popularity.</p>
 <p><strong>Evidence supporting the finding:</strong><br/>
 Drama had an average audience rating of 3.75 across 293 movies, while Crime had an average rating of 3.73 across 82 movies. Mystery had an average rating of 3.90 and the highest average popularity score of 21.01, but its sample consisted of only 16 movies. The logistic regression model achieved an accuracy of 64.2%, compared to the baseline accuracy of 60.8%.</p>
@@ -11580,7 +11315,7 @@ With more time, I would explore additional relevant predictors, compare alternat
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [27]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [23]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">abt</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"movies_final_abt.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
@@ -11608,7 +11343,7 @@ With more time, I would explore additional relevant predictors, compare alternat
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [28]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [24]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">data_dictionary</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span>
@@ -11640,7 +11375,7 @@ With more time, I would explore additional relevant predictors, compare alternat
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [29]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [25]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">precision_score</span><span class="p">,</span> <span class="n">recall_score</span><span class="p">,</span> <span class="n">f1_score</span>
@@ -11739,24 +11474,6 @@ With more time, I would explore additional relevant predictors, compare alternat
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>Model metrics saved successfully!
 </pre>
-</div>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=cbe1624d">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [30]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Save final deliverables only after your ABT and documentation are complete.</span>
-<span class="c1"># abt.to_csv(OUTPUT_DIR / "movies_final_abt.csv", index=False)</span>
-<span class="c1"># data_dictionary.to_csv(OUTPUT_DIR / "movies_data_dictionary.csv", index=False)</span>
-
-<span class="c1"># Before final submission, restart the kernel, run all cells, and export the notebook to HTML.</span>
-</pre></div>
 </div>
 </div>
 </div>
