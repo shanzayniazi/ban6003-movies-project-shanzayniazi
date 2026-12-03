@@ -1,0 +1,6 @@
+metric,value
+Baseline accuracy,0.6076923076923076
+Logistic regression accuracy,0.6423076923076924
+Precision,0.5555555555555556
+Recall,0.4411764705882353
+F1 score,0.4918032786885246
